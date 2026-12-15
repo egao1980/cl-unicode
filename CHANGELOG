@@ -1,3 +1,9 @@
+Version 0.2.0 (egao1980 fork)
+2026-12-15
+Unicode data 18.0.0 (was 13.0.0), IDNA tables 18.0.0
+Emoji properties from emoji-data.txt (Extended_Pictographic etc.)
+Build reads data files without FLEXI-STREAMS
+
 Version 0.1.6
 2019-04-07
 Version 0.1.5
