@@ -1,3 +1,10 @@
+Version 0.3.0 (egao1980 fork)
+2026-12-15
+Names derived by rule (CJK Ext A-J, Tangut, Jurchen, Small Seal ...) from extracted/DerivedName.txt
+Name tables are EQUAL tables with base-string names (CCL load 2.4 s -> 0.1 s)
+NF quick-check data fixed; new QUICK-CHECK; normalization fast path
+Property lookups use two-stage packed tables instead of binary search trees
+
 Version 0.2.0 (egao1980 fork)
 2026-12-15
 Unicode data 18.0.0 (was 13.0.0), IDNA tables 18.0.0
