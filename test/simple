@@ -323,6 +323,17 @@
 (null (character-named "CJK UNIFIED IDEOGRAPH-02A700"))
 (null (unicode-name #x2a6e0))
 
+;; normalization quick check
+(eq :yes (quick-check #\a :nfc))
+(eq :no (quick-check #xac00 :nfd))
+(eq :yes (quick-check #xac00 :nfc))
+(eq :maybe (quick-check #x0301 :nfc))
+(eq :no (quick-check #x00a0 :nfkc))
+(eq :yes (quick-check "abc" :nfd))
+(eq :maybe (quick-check (list #x61 #x0301) :nfc))
+(eq :no (quick-check (list #x61 #x0301 #x0327) :nfd))
+(handler-case (progn (quick-check 65 :nfx) nil) (unicode-error () t))
+
 ;; other names derived from the code point
 (string= (unicode-name #x17000) "TANGUT IDEOGRAPH-17000")
 (= #x17000 (character-named "TANGUT IDEOGRAPH-17000" :want-code-point-p t))

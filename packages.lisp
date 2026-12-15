@@ -80,7 +80,8 @@
            :normalization-form-k-c
            :normalization-form-k-d
            :identifier-case-fold
-           :identifier-case-fold-mapping))
+           :identifier-case-fold-mapping
+           :quick-check))
 
 (defpackage :cl-unicode-names
   (:use))
