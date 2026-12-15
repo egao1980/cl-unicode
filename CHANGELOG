@@ -1,3 +1,9 @@
+Version 0.3.1 (egao1980 fork)
+2026-12-15
+Derived properties: (from . to) ranges exclude the whole range (XID_Start, XID_Continue; edicl#46)
+Default_Ignorable_Code_Point follows DerivedCoreProperties 18.0 (Egyptian format controls, Prepended_Concatenation_Mark)
+Test: every binary property of DerivedCoreProperties.txt over the whole code space
+
 Version 0.3.0 (egao1980 fork)
 2026-12-15
 Names derived by rule (CJK Ext A-J, Tangut, Jurchen, Small Seal ...) from extracted/DerivedName.txt

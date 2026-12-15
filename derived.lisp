@@ -74,7 +74,7 @@
     ("XIDStart" "IDStart" (,@+xid-difference+ #xe33 #xeb3 (#xff9e . #xff9f)))
     ("XIDContinue" "IDContinue" ,+xid-difference+)
     ("DefaultIgnorableCodePoint" "OtherDefaultIgnorableCodePoint" "Cf" "VariationSelector"
-                                 ("WhiteSpace" (#xfff9 . #xfffb) (#x600 . #x603) #x6dd #x70f))
+                                 ("WhiteSpace" (#xfff9 . #xfffb) (#x13430 . #x1343f) "PrependedConcatenationMark"))
     ("ChangesWhenLowercased" ,(lambda (c)
                                 (let ((nfd (canonical-decomposition c)))
                                   (not (equal (lowercase-mapping nfd :want-special-p t) nfd)))))
@@ -106,7 +106,7 @@
                   (= (ensure-code-point c) designator)))
                (cons
                 (let ((from (car designator))
-                      (to (car designator)))
+                      (to (cdr designator)))
                   (assert (and (typep from 'integer) (typep to 'integer)) (designator)
                           "Car and cdr of ~S must both be integers." designator)
                   (lambda (c)

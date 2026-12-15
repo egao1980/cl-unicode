@@ -131,6 +131,55 @@ succeeded."
                       errors)))
             errors))))))
 
+(defun derived-core-property-tests (&key (file-name
+                                          (make-pathname :name "DerivedCoreProperties"
+                                                         :type "txt" :version nil
+                                                         :directory (append (butlast (pathname-directory *this-file*))
+                                                                            '("build" "data"))
+                                                         :defaults *this-file*))
+                                      verbose)
+  "Checks every binary property listed in the Unicode data file
+FILE-NAME (DerivedCoreProperties.txt) against HAS-PROPERTY for all
+code points, not only at the ends of the listed ranges.  Prints each
+property name to *STANDARD-OUTPUT* if VERBOSE is true.  Returns a true
+value iff all tests succeeded."
+  (let ((properties (make-hash-table :test 'equal))
+        names)
+    (with-open-file (stream file-name)
+      (loop for line = (read-line stream nil)
+            while line
+            do (let* ((data (subseq line 0 (or (position #\# line) (length line))))
+                      (semicolon-1 (position #\; data))
+                      (semicolon-2 (and semicolon-1 (position #\; data :start (1+ semicolon-1)))))
+                 ;; lines with a value (e.g. InCB) are not binary properties
+                 (when (and semicolon-1 (null semicolon-2))
+                   (let* ((range (string-trim " " (subseq data 0 semicolon-1)))
+                          (name (string-trim " " (subseq data (1+ semicolon-1))))
+                          (dots (search ".." range))
+                          (from (parse-integer range :end dots :radix 16))
+                          (to (if dots (parse-integer range :start (+ dots 2) :radix 16) from))
+                          (bits (or (gethash name properties)
+                                    (progn
+                                      (push name names)
+                                      (setf (gethash name properties)
+                                            (make-array #x110000 :element-type 'bit
+                                                                 :initial-element 0))))))
+                     (fill bits 1 :start from :end (1+ to)))))))
+    (setq names (nreverse names))
+    (do-tests ((format nil "All code points against file ~S" (file-namestring file-name)))
+      (let ((name (or (pop names) (done)))
+            errors)
+        (when verbose
+          (format t "~&~A" name))
+        (loop with bits = (gethash name properties)
+              for code-point below #x110000
+              for expected-result = (= 1 (sbit bits code-point))
+              unless (eq expected-result (not (not (has-property code-point name))))
+                do (push (format nil "code point #x~X should ~:[not ~;~]have property ~S"
+                                 code-point expected-result name)
+                         errors))
+        (nreverse errors)))))
+
 (defun quick-check-tests (&key (file-name
                                 (make-pathname :name "normalization-forms"
                                                :type nil :version nil
@@ -275,6 +324,7 @@ above."
                                       :file-name (make-pathname :name "derived-properties"
                                                                 :type nil :version nil
                                                                 :defaults *this-file*)))
+      (run-test-suite (derived-core-property-tests :verbose verbose))
       (run-test-suite (property-tests :verbose verbose))
       (run-test-suite (simple-tests :verbose verbose))
       (run-test-suite (normalization-tests :verbose verbose))
