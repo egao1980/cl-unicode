@@ -1,3 +1,7 @@
+Version 0.3.2 (egao1980 fork)
+2026-12-15
+New JOINING-TYPE from extracted/DerivedJoiningType.txt (UTS #46 CONTEXTJ, cl-stack#870)
+
 Version 0.3.1 (egao1980 fork)
 2026-12-15
 Derived properties: (from . to) ranges exclude the whole range (XID_Start, XID_Continue; edicl#46)

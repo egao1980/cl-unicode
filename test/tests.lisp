@@ -311,6 +311,44 @@ succeeded."
                                    (cl-unicode:normalization-form-k-c source)
                                    (cl-unicode:normalization-form-k-d source)))))))))
 
+(defun joining-type-tests (&key (file-name
+                                 (make-pathname :name "DerivedJoiningType"
+                                                :type "txt" :version nil
+                                                :directory (append (butlast (pathname-directory *this-file*))
+                                                                   '("build" "data" "extracted"))
+                                                :defaults *this-file*))
+                             verbose)
+  "Checks JOINING-TYPE for all code points against the Unicode data
+file FILE-NAME (DerivedJoiningType.txt); unlisted code points are U.
+VERBOSE is ignored.  Returns a true value iff all tests succeeded."
+  (declare (ignore verbose))
+  (let ((expected (make-array #x110000 :initial-element "U"))
+        (done nil))
+    (with-open-file (stream file-name)
+      (loop for line = (read-line stream nil)
+            while line
+            do (let* ((data (subseq line 0 (or (position #\# line) (length line))))
+                      (semicolon (position #\; data)))
+                 (when semicolon
+                   (let* ((range (string-trim " " (subseq data 0 semicolon)))
+                          (value (string-trim " " (subseq data (1+ semicolon))))
+                          (dots (search ".." range))
+                          (from (parse-integer range :end dots :radix 16))
+                          (to (if dots (parse-integer range :start (+ dots 2) :radix 16) from)))
+                     (fill expected value :start from :end (1+ to)))))))
+    (do-tests ((format nil "Joining_Type of all code points against file ~S"
+                       (file-namestring file-name)))
+      (when done (done))
+      (setq done t)
+      (loop with count = 0
+            for code-point below #x110000
+            for value = (joining-type code-point)
+            unless (equal value (aref expected code-point))
+              do (incf count)
+              and when (<= count 20)
+                    collect (format nil "code point #x~X: joining type ~S, expected ~S"
+                                    code-point value (aref expected code-point))))))
+
 (defun run-all-tests (&key verbose)
   "Runs all tests for CL-UNICODE and returns a true value iff all
 tests succeeded.  VERBOSE is interpreted by the individual test suites
@@ -325,6 +363,7 @@ above."
                                                                 :type nil :version nil
                                                                 :defaults *this-file*)))
       (run-test-suite (derived-core-property-tests :verbose verbose))
+      (run-test-suite (joining-type-tests :verbose verbose))
       (run-test-suite (property-tests :verbose verbose))
       (run-test-suite (simple-tests :verbose verbose))
       (run-test-suite (normalization-tests :verbose verbose))
