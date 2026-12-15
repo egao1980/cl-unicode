@@ -250,35 +250,38 @@ mirroring glyphs to the corresponding entries in *CHAR-DATABASE*."
           (setf (bidi-mirroring-glyph* char-info) mirroring-glyph))))))
 
 (defun read-normalization-props ()
-  "Parses the file \"DerivedNormalizationProps.txt\" and adds Quick_Check binary properties 
-   to the corresponding entries in *CHAR-DATABASE*."
-  (dolist 
-      (hash (list *nfd-quick-check-mappings* *nfkd-quick-check-mappings* *nfd-quick-check-mappings* 
-              *nfd-quick-check-mappings* *nfkc-casefold-mappings*))
-            (clrhash hash))
+  "Parses the file \"DerivedNormalizationProps.txt\" and adds the
+Quick_Check properties, the binary properties Full_Composition_Exclusion
+and Changes_When_NFKC_Casefolded, and the NFKC_Casefold mappings to the
+corresponding entries in *CHAR-DATABASE* and hash tables."
+  (clrhash *nfkc-casefold-mappings*)
   (with-unicode-file ("DerivedNormalizationProps.txt" contents)
     (destructuring-bind (code-range name &rest other) contents
       (let ((property (parse-value name 'symbol nil))
             (range (parse-code-point code-range)))
-        (case property 
-          ((#.(property-symbol "FullCompositionExclusion") 
-            #.(property-symbol "ChangesWhenNFKCCasefolded"))
-           (add-binary-property range property))
-          (#.(property-symbol "NFDQC")
+        (flet ((set-quick-check (form)
+                 (let ((value (cond ((string= (first other) "N") 1)
+                                    ((string= (first other) "M") 2)
+                                    (t (error "Unknown Quick_Check value ~S." (first other))))))
+                   (with-code-point-range (code-point range)
+                     (let ((char-info (aref *char-database* code-point)))
+                       (unless char-info
+                         (setf char-info (make-instance 'char-info :code-point code-point)
+                               (aref *char-database* code-point) char-info))
+                       (setf (ldb (byte 2 (quick-check-shift form)) (quick-check* char-info))
+                             value))))))
+          (case property
+            ((#.(property-symbol "FullCompositionExclusion")
+              #.(property-symbol "ChangesWhenNFKCCasefolded"))
+             (add-binary-property range property))
+            (#.(property-symbol "NFDQC") (set-quick-check :nfd))
+            (#.(property-symbol "NFKDQC") (set-quick-check :nfkd))
+            (#.(property-symbol "NFCQC") (set-quick-check :nfc))
+            (#.(property-symbol "NFKCQC") (set-quick-check :nfkc))
+            (#.(property-symbol "NFKCCF")
              (with-code-point-range (code-point range)
-               (pushnew (property-symbol (first other)) (gethash code-point *nfd-quick-check-mappings*))))
-          (#.(property-symbol "NFKDQC")
-             (with-code-point-range (code-point range)
-               (pushnew (property-symbol (first other)) (gethash code-point *nfkd-quick-check-mappings*))))
-          (#.(property-symbol "NFCQC")
-             (with-code-point-range (code-point range)
-               (pushnew (property-symbol (first other)) (gethash code-point *nfd-quick-check-mappings*))))
-          (#.(property-symbol "NFKCQC")
-             (with-code-point-range (code-point range)
-               (pushnew (property-symbol (first other)) (gethash code-point *nfd-quick-check-mappings*))))
-          (#.(property-symbol "NFKCCF")
-             (with-code-point-range (code-point range)
-               (pushnew (parse-value (first other) 'hex-list nil) (gethash code-point *nfkc-casefold-mappings*)))))))))
+               (pushnew (parse-value (first other) 'hex-list nil)
+                        (gethash code-point *nfkc-casefold-mappings*))))))))))
                       
             
 
