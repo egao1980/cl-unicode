@@ -177,9 +177,11 @@ lowercase, 1 uppercase, and 2 titlecase.  Returns a code point list.")
 (defun derived-name-prefix (code-point)
   "Returns the prefix of the name of CODE-POINT if this name is
 derived by rule NR2 of section 4.8 of the Unicode book \(see
-*DERIVED-NAME-RANGES*)."
+*DERIVED-NAME-RANGES*, sorted by code point)."
   (loop for (from to prefix) in *derived-name-ranges*
-        when (<= from code-point to)
+        when (< code-point from)
+        return nil
+        when (<= code-point to)
         return prefix))
 
 (defun maybe-compute-derived-name (code-point)
@@ -188,7 +190,16 @@ derived by rule NR2 of section 4.8 of the Unicode book \(see
 algorithmically derived from its code point."
   (let ((prefix (derived-name-prefix code-point)))
     (when prefix
-      (format nil "~A~X" prefix code-point))))
+      (let* ((digits (cond ((> code-point #xfffff) 6)
+                           ((> code-point #xffff) 5)
+                           (t 4)))
+             (end (+ (length prefix) digits))
+             (name (make-string end :element-type 'base-char)))
+        (replace name prefix)
+        (loop for i from (1- end) downto (length prefix)
+              for rest = code-point then (ash rest -4)
+              do (setf (char name i) (char "0123456789ABCDEF" (logand rest 15))))
+        name))))
 
 (defun maybe-find-derived-name-code-point (name)
   "Computes the code point for NAME if NAME is the \(canonicalized)
@@ -274,7 +285,7 @@ CHARACTER-NAMED."
     (format t "~&;;; Computing Hangul syllable names")
     (force-output))
   (loop for code-point from +first-hangul-syllable+ to +last-hangul-syllable+
-        for name = (compute-hangul-name code-point)
+        for name = (coerce (compute-hangul-name code-point) 'simple-base-string)
         do (setf (gethash name *hangul-syllables-to-code-points*) code-point)))
 
 (defun hangul-syllable-p (code-point)
@@ -290,11 +301,13 @@ syllable the name of which can be algorithmically derived."
 
 (defun maybe-find-hangul-syllable-code-point (name)
   "Computes the code point for NAME if NAME is the name of a Hangul
-syllable the name of which can be algorithmically derived."
-  (ppcre:register-groups-bind (name)
-      ;; canonicalized
-      ("(?i)^HANGULSYLLABLE([A-Z]*)$" name)
-    (gethash name *hangul-syllables-to-code-points*)))
+syllable the name of which can be algorithmically derived.  NAME must
+be canonicalized and upcased."
+  (let ((prefix "HANGULSYLLABLE"))
+    (when (and (< (length prefix) (length name))
+               (string= prefix name :end2 (length prefix)))
+      (values (gethash (subseq name (length prefix))
+                       *hangul-syllables-to-code-points*)))))
 
 (defmacro ensure-code-point (c)
   "Helper macro so that C can be treated like a code point even if it

@@ -417,26 +417,29 @@ source code files for CL-UNICODE."
   "Initializes and fills the hash tables which map code points to
 \(Unicode 1.0) names and vice versa using the information in
 *CHAR-DATABASE*.  Names which are derived from the code point \(see
-*DERIVED-NAME-RANGES*) are not stored."
+*DERIVED-NAME-RANGES*) are not stored.  Keys of the tables which map
+names to code points are canonicalized and upcased."
   (clrhash *names-to-code-points*)
   (clrhash *unicode1-names-to-code-points*)
   (clrhash *code-points-to-names*)
   (clrhash *code-points-to-unicode1-names*)
-  (loop for char-info across *char-database*
-        for code-point = (and char-info (code-point char-info))
-        for derived-name = (and char-info (maybe-compute-derived-name code-point))
-        for name = (and char-info (not derived-name) (name char-info))
-        for unicode1-name = (and char-info (unicode1-name* char-info))
-        when (and derived-name (name char-info)
-                  (string/= derived-name (name char-info)))
-        do (error "Name ~S of code point #x~X does not match derived name ~S."
-                  (name char-info) code-point derived-name)
-        when name
-        do (setf (gethash code-point *code-points-to-names*) name
-                 (gethash (canonicalize-name name) *names-to-code-points*) code-point)
-        when unicode1-name
-        do (setf (gethash code-point *code-points-to-unicode1-names*) unicode1-name
-                 (gethash (canonicalize-name unicode1-name) *unicode1-names-to-code-points*) code-point)))
+  (flet ((key (name)
+           (string-upcase (canonicalize-name name))))
+    (loop for char-info across *char-database*
+          for code-point = (and char-info (code-point char-info))
+          for derived-name = (and char-info (maybe-compute-derived-name code-point))
+          for name = (and char-info (not derived-name) (name char-info))
+          for unicode1-name = (and char-info (unicode1-name* char-info))
+          when (and derived-name (name char-info)
+                    (string/= derived-name (name char-info)))
+          do (error "Name ~S of code point #x~X does not match derived name ~S."
+                    (name char-info) code-point derived-name)
+          when name
+          do (setf (gethash code-point *code-points-to-names*) name
+                   (gethash (key name) *names-to-code-points*) code-point)
+          when unicode1-name
+          do (setf (gethash code-point *code-points-to-unicode1-names*) unicode1-name
+                   (gethash (key unicode1-name) *unicode1-names-to-code-points*) code-point))))
 
 (defun build-case-mapping ()
   "Initializes and filles the *CASE-MAPPINGS* hash table from
