@@ -214,6 +214,17 @@ word break.")
   (:method ((char character))
    (word-break (char-code char))))
 
+(defgeneric joining-type (c)
+  (:documentation "Returns the Joining_Type property of a character as a
+string: \"U\" \(Non_Joining), \"C\" \(Join_Causing), \"D\" \(Dual_Joining),
+\"L\" \(Left_Joining), \"R\" \(Right_Joining) or \"T\" \(Transparent),
+from extracted/DerivedJoiningType.txt.  C can be the character's code
+point \(a positive integer) or a \(Lisp) character assuming its character
+code is also its Unicode code point.  The second return value is the
+property symbol.")
+  (:method ((char character))
+    (joining-type (char-code char))))
+
 (defgeneric age (c)
   (:documentation "Returns the \"age\" of a character or NIL if there
 is no age entry for that particular character.  The age of a character

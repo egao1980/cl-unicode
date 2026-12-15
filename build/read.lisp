@@ -167,6 +167,18 @@ script to the corresponding entries in *CHAR-DATABASE*."
         (when char-info
           (setf (word-break* char-info) word-break))))))
 
+(defun read-joining-types ()
+  "Parses the file \"extracted/DerivedJoiningType.txt\" and adds the
+Joining_Type to the corresponding entries in *CHAR-DATABASE*.  The
+default U (Non_Joining) is registered too: DUMP-METHODS uses it."
+  (register-property-symbol "U")
+  (with-unicode-codepoint-file ((code-point-range (joining-type symbol))
+                                "extracted/DerivedJoiningType.txt")
+    (with-code-point-range (code-point code-point-range)
+      (let ((char-info (aref *char-database* code-point)))
+        (when char-info
+          (setf (joining-type* char-info) joining-type))))))
+
 
 (defun read-idna-mapping ()
   "Parses the file \"Scripts.txt\" and adds the information about the
@@ -402,6 +414,7 @@ source code files for CL-UNICODE."
   (read-scripts)
   (read-code-blocks)
   (read-word-breaks)
+  (read-joining-types)
   (read-binary-properties)
   (read-emoji-properties)
   (read-derived-age)

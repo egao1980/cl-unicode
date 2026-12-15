@@ -57,6 +57,11 @@ property symbol.")
                :type symbol
                :documentation "The word_break value of the character
 - a property symbol")
+   (joining-type :initform nil
+                 :accessor joining-type*
+                 :type (or symbol null)
+                 :documentation "The Joining_Type value of the character
+- a property symbol, NIL for the default U (Non_Joining)")
    (unicode1-name :initarg :unicode1-name
                   :initform nil
                   :reader unicode1-name*

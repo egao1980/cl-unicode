@@ -3,3 +3,5 @@ lists.lisp
 methods.lisp
 test/derived-properties
 test/normalization-forms
+cl-repo.lock
+.cl-repository/

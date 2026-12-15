@@ -81,7 +81,8 @@
            :normalization-form-k-d
            :identifier-case-fold
            :identifier-case-fold-mapping
-           :quick-check))
+           :quick-check
+           :joining-type))
 
 (defpackage :cl-unicode-names
   (:use))
