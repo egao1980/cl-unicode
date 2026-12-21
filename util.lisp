@@ -179,26 +179,30 @@ lowercase, 1 uppercase, and 2 titlecase.  Returns a code point list.")
         (loop for c in code-points
               append (special-mapping c position context)))))
 
-(defgeneric case-folding (c want-code-point-p)
-  (:documentation "Return case folding for a character or list of characters.")
-  (:method ((char character) want-code-point-p)
+(defgeneric case-folding (c want-code-point-p &key simple)
+  (:documentation "Return case folding for a character or list of characters.
+SIMPLE selects the simple fold (CaseFolding.txt C and S entries only).")
+  (:method ((char character) want-code-point-p &key simple)
     (let* ((code-point (char-code char))
-           (folding (case-folding code-point want-code-point-p)))
+           (folding (case-folding code-point want-code-point-p :simple simple)))
       (if want-code-point-p
           folding
           (mapcar #'code-char folding))))
-  (:method ((code-point integer) want-code-point-p)
+  (:method ((code-point integer) want-code-point-p &key simple)
     (let ((rule (find-if #'(lambda (r)
                              (let ((status (car r)))
-                               (or (eql status (property-symbol "C"))
-                                   (eql status (property-symbol "F")))))
+                               (if simple
+                                   (or (eql status (property-symbol "C"))
+                                       (eql status (property-symbol "S")))
+                                   (or (eql status (property-symbol "C"))
+                                       (eql status (property-symbol "F"))))))
                          (case-folding-mapping code-point))))
       (if rule
           (copy-list (second rule))
           (list code-point))))
-  (:method ((chars list) want-code-point-p)
+  (:method ((chars list) want-code-point-p &key simple)
     (loop for c in chars
-          append (case-folding c want-code-point-p))))
+          append (case-folding c want-code-point-p :simple simple))))
 
 (defun derived-name-prefix (code-point)
   "Returns the prefix of the name of CODE-POINT if this name is

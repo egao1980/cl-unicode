@@ -363,8 +363,12 @@ CHAR-CODE-LIMIT is smaller than +CODE-POINT-LIMIT+."
       (special-mapping c 2 context)
       (mapping c 2 want-code-point-p)))
 
-(defun case-fold-mapping (c &key want-code-point-p)
-  (case-folding c want-code-point-p))
+(defun case-fold-mapping (c &key want-code-point-p simple)
+  "Returns the case folding mapping of C (a character or code point) as a list
+of code points (or characters unless WANT-CODE-POINT-P). SIMPLE uses only the
+simple CaseFolding.txt C and S entries: a code point with only an F entry maps
+to itself."
+  (case-folding c want-code-point-p :simple simple))
 
 (defun general-categories ()
   "Returns a sorted list of all general categories known to

@@ -48,7 +48,7 @@
   :perform (load-op (o c) (symbol-call :cl-unicode '#:create-source-files)))
 
 (defsystem :cl-unicode
-  :version "0.3.3"
+  :version "0.3.4"
   :serial t
   :description "Portable Unicode Library"
   :depends-on (:cl-unicode/base)

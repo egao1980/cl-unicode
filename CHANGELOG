@@ -1,3 +1,7 @@
+Version 0.3.4 (egao1980 fork)
+2026-12-21
+CASE-FOLD-MAPPING :SIMPLE uses only CaseFolding.txt C and S entries (F-only code points stay unchanged; unicode-backend-cl-unicode#40)
+
 Version 0.3.3 (egao1980 fork)
 2026-12-21
 Test-op signals an error when RUN-ALL-TESTS returns NIL (unicode-backend-cl-unicode#35); rerun suite green since 0.2.0
