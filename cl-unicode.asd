@@ -48,7 +48,7 @@
   :perform (load-op (o c) (symbol-call :cl-unicode '#:create-source-files)))
 
 (defsystem :cl-unicode
-  :version "0.3.2"
+  :version "0.3.3"
   :serial t
   :description "Portable Unicode Library"
   :depends-on (:cl-unicode/base)
@@ -71,7 +71,9 @@
 (defsystem :cl-unicode/test
   :depends-on (:cl-unicode)
   :components ((:module "test"
-                        :serial t
-                        :components ((:file "packages")
-                                     (:file "tests"))))
-  :perform (test-op (o c) (symbol-call :cl-unicode-test '#:run-all-tests)))
+                :serial t
+                :components ((:file "packages")
+                             (:file "tests"))))
+  :perform (test-op (o c)
+                    (unless (symbol-call :cl-unicode-test '#:run-all-tests)
+                      (error "tests failed for ~A" (component-name c)))))
