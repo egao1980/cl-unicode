@@ -191,6 +191,8 @@ using DUMP-METHOD."
     (dump-method 'word-break 'word-break* out :symbolp t)
     (dump-method 'joining-type 'joining-type* out
                  :symbolp t :default (property-symbol "U"))
+    (dump-method 'east-asian-width 'east-asian-width* out
+                 :symbolp t :default (property-symbol "N"))
     (dump-method 'age 'age* out :test #'equal)
     (dump-method 'general-category 'general-category* out
                  :symbolp t :default '#.(property-symbol "Cn"))
