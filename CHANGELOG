@@ -1,3 +1,7 @@
+Version 0.3.5 (egao1980 fork)
+2026-12-21
+EAST-ASIAN-WIDTH from EastAsianWidth.txt (Unicode 18.0.0; unicode-backend-cl-unicode#41)
+
 Version 0.3.4 (egao1980 fork)
 2026-12-21
 CASE-FOLD-MAPPING :SIMPLE uses only CaseFolding.txt C and S entries (F-only code points stay unchanged; unicode-backend-cl-unicode#40)

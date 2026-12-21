@@ -57,6 +57,12 @@ property symbol.")
                :type symbol
                :documentation "The word_break value of the character
 - a property symbol")
+   (east-asian-width :initarg :east-asian-width
+                     :initform nil
+                     :accessor east-asian-width*
+                     :type (or symbol null)
+                     :documentation "The East_Asian_Width value of the character
+- a property symbol, NIL for the default N")
    (joining-type :initform nil
                  :accessor joining-type*
                  :type (or symbol null)

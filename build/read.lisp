@@ -179,6 +179,25 @@ default U (Non_Joining) is registered too: DUMP-METHODS uses it."
         (when char-info
           (setf (joining-type* char-info) joining-type))))))
 
+(defun read-east-asian-widths ()
+  "Parses \"EastAsianWidth.txt\" and sets the East_Asian_Width of each
+code point to the corresponding entries in *CHAR-DATABASE*.  The default
+N is registered too: DUMP-METHODS uses it."
+  (register-property-symbol "N")
+  (let ((default (property-symbol "N")))
+    (with-unicode-codepoint-file ((code-point-range (east-asian-width symbol))
+                                  "EastAsianWidth.txt")
+      (with-code-point-range (code-point code-point-range)
+        (let ((char-info (aref *char-database* code-point)))
+          (cond ((eq east-asian-width default))
+                (char-info
+                 (setf (east-asian-width* char-info) east-asian-width))
+                (t
+                 (setf (aref *char-database* code-point)
+                       (make-instance 'char-info
+                                      :code-point code-point
+                                      :east-asian-width east-asian-width)))))))))
+
 
 (defun read-idna-mapping ()
   "Parses the file \"Scripts.txt\" and adds the information about the
@@ -415,6 +434,7 @@ source code files for CL-UNICODE."
   (read-code-blocks)
   (read-word-breaks)
   (read-joining-types)
+  (read-east-asian-widths)
   (read-binary-properties)
   (read-emoji-properties)
   (read-derived-age)

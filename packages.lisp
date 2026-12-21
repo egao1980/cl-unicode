@@ -82,7 +82,8 @@
            :identifier-case-fold
            :identifier-case-fold-mapping
            :quick-check
-           :joining-type))
+           :joining-type
+           :east-asian-width))
 
 (defpackage :cl-unicode-names
   (:use))

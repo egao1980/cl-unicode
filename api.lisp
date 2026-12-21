@@ -225,6 +225,16 @@ property symbol.")
   (:method ((char character))
     (joining-type (char-code char))))
 
+(defgeneric east-asian-width (c)
+  (:documentation "Returns the East_Asian_Width property of a character as a
+string: \"A\", \"F\", \"H\", \"N\", \"Na\" or \"W\", from
+EastAsianWidth.txt.  C can be the character's code point \(a positive
+integer) or a \(Lisp) character assuming its character code is also its
+Unicode code point.  The second return value \(if there is one) is the
+property symbol.")
+  (:method ((char character))
+    (east-asian-width (char-code char))))
+
 (defgeneric age (c)
   (:documentation "Returns the \"age\" of a character or NIL if there
 is no age entry for that particular character.  The age of a character
