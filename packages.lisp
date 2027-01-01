@@ -83,7 +83,10 @@
            :identifier-case-fold-mapping
            :quick-check
            :joining-type
-           :east-asian-width))
+           :east-asian-width
+           :grapheme-cluster-break
+           :indic-conjunct-break
+           :extended-pictographic-p))
 
 (defpackage :cl-unicode-names
   (:use))

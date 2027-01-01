@@ -311,43 +311,61 @@ succeeded."
                                    (cl-unicode:normalization-form-k-c source)
                                    (cl-unicode:normalization-form-k-d source)))))))))
 
-(defun joining-type-tests (&key (file-name
-                                 (make-pathname :name "DerivedJoiningType"
-                                                :type "txt" :version nil
-                                                :directory (append (butlast (pathname-directory *this-file*))
-                                                                   '("build" "data" "extracted"))
-                                                :defaults *this-file*))
-                             verbose)
-  "Checks JOINING-TYPE for all code points against the Unicode data
-file FILE-NAME (DerivedJoiningType.txt); unlisted code points are U.
-VERBOSE is ignored.  Returns a true value iff all tests succeeded."
-  (declare (ignore verbose))
-  (let ((expected (make-array #x110000 :initial-element "U"))
+(defun data-file (name &rest directories)
+  "The Unicode data file NAME.txt in the subdirectory DIRECTORIES of
+\"build/data/\"."
+  (make-pathname :name name :type "txt" :version nil
+                 :directory (append (butlast (pathname-directory *this-file*))
+                                    '("build" "data") directories)
+                 :defaults *this-file*))
+
+(defun enumerated-property-tests (title function default file-name &optional property)
+  "Checks FUNCTION, which returns the value of an enumerated property
+as a string, for all code points against the Unicode data file
+FILE-NAME; unlisted code points have the value DEFAULT.  With PROPERTY
+only the lines \"range; PROPERTY; value\" count, otherwise the lines are
+\"range; value\".  Returns a true value iff all tests succeeded."
+  (let ((expected (make-array #x110000 :initial-element default))
         (done nil))
     (with-open-file (stream file-name)
       (loop for line = (read-line stream nil)
             while line
-            do (let* ((data (subseq line 0 (or (position #\# line) (length line))))
-                      (semicolon (position #\; data)))
-                 (when semicolon
-                   (let* ((range (string-trim " " (subseq data 0 semicolon)))
-                          (value (string-trim " " (subseq data (1+ semicolon))))
+            do (let ((fields (mapcar (lambda (field) (string-trim " " field))
+                                     (ppcre:split ";" (subseq line 0 (or (position #\# line)
+                                                                         (length line)))))))
+                 (when (and (rest fields)
+                            (or (null property) (equal property (second fields))))
+                   (let* ((range (first fields))
                           (dots (search ".." range))
                           (from (parse-integer range :end dots :radix 16))
                           (to (if dots (parse-integer range :start (+ dots 2) :radix 16) from)))
-                     (fill expected value :start from :end (1+ to)))))))
-    (do-tests ((format nil "Joining_Type of all code points against file ~S"
-                       (file-namestring file-name)))
+                     (fill expected (if property (third fields) (second fields))
+                           :start from :end (1+ to)))))))
+    (do-tests ((format nil "~A of all code points against file ~S"
+                       title (file-namestring file-name)))
       (when done (done))
       (setq done t)
       (loop with count = 0
             for code-point below #x110000
-            for value = (joining-type code-point)
+            for value = (funcall function code-point)
             unless (equal value (aref expected code-point))
               do (incf count)
               and when (<= count 20)
-                    collect (format nil "code point #x~X: joining type ~S, expected ~S"
-                                    code-point value (aref expected code-point))))))
+                    collect (format nil "code point #x~X: ~A ~S, expected ~S"
+                                    code-point title value (aref expected code-point))))))
+
+(defun extended-pictographic-tests ()
+  "Checks that EXTENDED-PICTOGRAPHIC-P agrees with HAS-BINARY-PROPERTY
+for all code points.  Returns a true value iff all tests succeeded."
+  (let ((done nil))
+    (do-tests ("Extended_Pictographic of all code points")
+      (when done (done))
+      (setq done t)
+      (loop for code-point below #x110000
+            unless (eq (extended-pictographic-p code-point)
+                       (and (has-binary-property code-point "Extended_Pictographic") t))
+              collect (format nil "code point #x~X: EXTENDED-PICTOGRAPHIC-P is wrong"
+                              code-point)))))
 
 (defun run-all-tests (&key verbose)
   "Runs all tests for CL-UNICODE and returns a true value iff all
@@ -363,7 +381,13 @@ above."
                                                                 :type nil :version nil
                                                                 :defaults *this-file*)))
       (run-test-suite (derived-core-property-tests :verbose verbose))
-      (run-test-suite (joining-type-tests :verbose verbose))
+      (run-test-suite (enumerated-property-tests "Joining_Type" 'joining-type "U"
+                                                 (data-file "DerivedJoiningType" "extracted")))
+      (run-test-suite (enumerated-property-tests "Grapheme_Cluster_Break" 'grapheme-cluster-break "Other"
+                                                 (data-file "GraphemeBreakProperty" "auxiliary")))
+      (run-test-suite (enumerated-property-tests "Indic_Conjunct_Break" 'indic-conjunct-break "None"
+                                                 (data-file "DerivedCoreProperties") "InCB"))
+      (run-test-suite (extended-pictographic-tests))
       (run-test-suite (property-tests :verbose verbose))
       (run-test-suite (simple-tests :verbose verbose))
       (run-test-suite (normalization-tests :verbose verbose))

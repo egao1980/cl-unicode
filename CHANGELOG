@@ -1,3 +1,8 @@
+Version 0.3.6 (egao1980 fork)
+2027-01-01
+New GRAPHEME-CLUSTER-BREAK from auxiliary/GraphemeBreakProperty.txt and INDIC-CONJUNCT-BREAK from the InCB lines of DerivedCoreProperties.txt (Unicode 18.0.0; unicode-backend-cl-unicode#49)
+New EXTENDED-PICTOGRAPHIC-P: this one emoji property without the tables and names of the others
+
 Version 0.3.5 (egao1980 fork)
 2026-12-21
 EAST-ASIAN-WIDTH from EastAsianWidth.txt (Unicode 18.0.0; unicode-backend-cl-unicode#41)
