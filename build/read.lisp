@@ -179,6 +179,39 @@ default U (Non_Joining) is registered too: DUMP-METHODS uses it."
         (when char-info
           (setf (joining-type* char-info) joining-type))))))
 
+(defun ensure-char-info (code-point)
+  "Returns the CHAR-INFO object for CODE-POINT in *CHAR-DATABASE*; a new
+one for an unassigned code point which has none yet."
+  (or (aref *char-database* code-point)
+      (setf (aref *char-database* code-point)
+            (make-instance 'char-info :code-point code-point))))
+
+(defun read-grapheme-cluster-breaks ()
+  "Parses the file \"auxiliary/GraphemeBreakProperty.txt\" and adds the
+Grapheme_Cluster_Break to the corresponding entries in
+*CHAR-DATABASE*.  The file also lists unassigned code points \(the
+default ignorable ones are Control).  The default Other is registered
+too: DUMP-METHODS uses it."
+  (register-property-symbol "Other")
+  (with-unicode-codepoint-file ((code-point-range (grapheme-cluster-break symbol))
+                                "auxiliary/GraphemeBreakProperty.txt")
+    (with-code-point-range (code-point code-point-range)
+      (setf (grapheme-cluster-break* (ensure-char-info code-point))
+            grapheme-cluster-break))))
+
+(defun read-indic-conjunct-breaks ()
+  "Parses the InCB lines of the file \"DerivedCoreProperties.txt\" and
+adds the Indic_Conjunct_Break to the corresponding entries in
+*CHAR-DATABASE*.  The default None is registered too: DUMP-METHODS
+uses it."
+  (register-property-symbol "None")
+  (with-unicode-codepoint-file ((code-point-range (property string) (value string nil))
+                                "DerivedCoreProperties.txt")
+    (when (string= property "InCB")
+      (let ((symbol (register-property-symbol value)))
+        (with-code-point-range (code-point code-point-range)
+          (setf (indic-conjunct-break* (ensure-char-info code-point)) symbol))))))
+
 (defun read-east-asian-widths ()
   "Parses \"EastAsianWidth.txt\" and sets the East_Asian_Width of each
 code point to the corresponding entries in *CHAR-DATABASE*.  The default
@@ -434,6 +467,8 @@ source code files for CL-UNICODE."
   (read-code-blocks)
   (read-word-breaks)
   (read-joining-types)
+  (read-grapheme-cluster-breaks)
+  (read-indic-conjunct-breaks)
   (read-east-asian-widths)
   (read-binary-properties)
   (read-emoji-properties)

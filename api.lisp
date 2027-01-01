@@ -225,6 +225,38 @@ property symbol.")
   (:method ((char character))
     (joining-type (char-code char))))
 
+(defgeneric grapheme-cluster-break (c)
+  (:documentation "Returns the Grapheme_Cluster_Break property of a
+character as a string: \"CR\", \"LF\", \"Control\", \"Extend\", \"ZWJ\",
+\"Regional_Indicator\", \"Prepend\", \"SpacingMark\", \"L\", \"V\", \"T\",
+\"LV\", \"LVT\" or \"Other\", from auxiliary/GraphemeBreakProperty.txt.
+C can be the character's code point \(a positive integer) or a \(Lisp)
+character assuming its character code is also its Unicode code point.
+The second return value is the property symbol.")
+  (:method ((char character))
+    (grapheme-cluster-break (char-code char))))
+
+(defgeneric indic-conjunct-break (c)
+  (:documentation "Returns the Indic_Conjunct_Break property of a
+character as a string: \"Linker\", \"Consonant\", \"Extend\" or \"None\",
+from the InCB lines of DerivedCoreProperties.txt.  C can be the
+character's code point \(a positive integer) or a \(Lisp) character
+assuming its character code is also its Unicode code point.  The second
+return value is the property symbol.")
+  (:method ((char character))
+    (indic-conjunct-break (char-code char))))
+
+(defgeneric extended-pictographic-p (c)
+  (:documentation "Whether a character has the binary property
+Extended_Pictographic of emoji/emoji-data.txt.  The same answer as
+HAS-BINARY-PROPERTY gives, from a table of its own: text segmentation
+\(UAX #29) needs this one property for each character, and neither the
+other binary properties nor their names.  C can be the character's code
+point \(a positive integer) or a \(Lisp) character assuming its character
+code is also its Unicode code point.")
+  (:method ((char character))
+    (extended-pictographic-p (char-code char))))
+
 (defgeneric east-asian-width (c)
   (:documentation "Returns the East_Asian_Width property of a character as a
 string: \"A\", \"F\", \"H\", \"N\", \"Na\" or \"W\", from

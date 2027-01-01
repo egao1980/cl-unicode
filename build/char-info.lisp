@@ -68,6 +68,16 @@ property symbol.")
                  :type (or symbol null)
                  :documentation "The Joining_Type value of the character
 - a property symbol, NIL for the default U (Non_Joining)")
+   (grapheme-cluster-break :initform nil
+                           :accessor grapheme-cluster-break*
+                           :type (or symbol null)
+                           :documentation "The Grapheme_Cluster_Break value of
+the character - a property symbol, NIL for the default Other")
+   (indic-conjunct-break :initform nil
+                         :accessor indic-conjunct-break*
+                         :type (or symbol null)
+                         :documentation "The Indic_Conjunct_Break value of the
+character - a property symbol, NIL for the default None")
    (unicode1-name :initarg :unicode1-name
                   :initform nil
                   :reader unicode1-name*

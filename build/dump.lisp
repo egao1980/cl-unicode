@@ -182,6 +182,11 @@ unless NO-HEADER-P is true."
                '((print '(in-package :cl-unicode) out)))
            ,@body)))))
 
+(defun extended-pictographic* (char-info)
+  "Whether CHAR-INFO has the binary property Extended_Pictographic."
+  (and (member (property-symbol "Extended_Pictographic") (binary-props* char-info))
+       t))
+
 (defun dump-methods ()
   "Dumps several methods to the CL-UNICODE source file methods.lisp
 using DUMP-METHOD."
@@ -191,6 +196,11 @@ using DUMP-METHOD."
     (dump-method 'word-break 'word-break* out :symbolp t)
     (dump-method 'joining-type 'joining-type* out
                  :symbolp t :default (property-symbol "U"))
+    (dump-method 'grapheme-cluster-break 'grapheme-cluster-break* out
+                 :symbolp t :default (property-symbol "Other"))
+    (dump-method 'indic-conjunct-break 'indic-conjunct-break* out
+                 :symbolp t :default (property-symbol "None"))
+    (dump-method 'extended-pictographic-p 'extended-pictographic* out)
     (dump-method 'east-asian-width 'east-asian-width* out
                  :symbolp t :default (property-symbol "N"))
     (dump-method 'age 'age* out :test #'equal)
@@ -282,8 +292,8 @@ DUMP-LIST."
     (dump-list '*derived-name-ranges* out)))
 
 (defun dump-derived-tests ()
-  "Parses the Unicode data file \"DerivedCoreProperties.txt\" \(which
-is not used in read.lisp) and uses it to create a file
+  "Parses the Unicode data file \"DerivedCoreProperties.txt\" \(of which
+read.lisp uses only the InCB lines) and uses it to create a file
 \"derived-properties\" which will be used by CL-UNICODE-TEST."
   (with-output-to-source-file (out (make-pathname :name "derived-properties"
                                                   :type nil
